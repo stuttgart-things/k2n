@@ -13,8 +13,7 @@ vars:
     sh: echo ${PWD##*/}
   BRANCH:
     sh: if [ $(git rev-parse --abbrev-ref HEAD) != "main" ]; then echo $(git rev-parse --abbrev-ref HEAD); else echo main ; fi
-  DAGGER_GO_MODULE: ~/projects/blueprints/go-microservice/ #github.com/stuttgart-things/blueprints/go-microservice  #@{{ .DAGGER_GO_MODULE_VERSION }}
-  DAGGER_GO_MODULE_VERSION: v1.11.0
+  DAGGER_GO_MODULE: github.com/stuttgart-things/blueprints/go-microservice@v4.0.0
   GO_MODULE: github.com/stuttgart-things/k2n
 
 dotenv: ['.env', '{{.HOME}}/.env']
@@ -29,9 +28,8 @@ tasks:
         dagger call -m {{ .DAGGER_GO_MODULE }} \
         run-static-stage \
         --src ./ \
-        --goVersion 1.24.1 \
-        --lintCanFail=true \
-        --lintTimeout 500s \
+        --lint-can-fail=true \
+        --lint-timeout 500s \
         -vv --progress plain \
         export --path={{ .STATIC_REPORT_PATH }}
         code {{ .STATIC_REPORT_PATH }}
@@ -48,7 +46,7 @@ tasks:
         --ko-build=false \
         --bin-name {{ .PROJECT_NAME }} \
         --ldflags "cmd.version=$(git describe --tags --abbrev=0); cmd.commit=$(git rev-parse --short HEAD); cmd.date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-        --packageName {{ .GO_MODULE }} \
+        --package-name {{ .GO_MODULE }} \
         -vv --progress plain \
         export --path={{ .BUILD_PATH }}
         ls -lta {{ .BUILD_PATH }}
